@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brainiac</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #0b0b0d;
+      color: #f4f4f5;
+      width: 100%;
+      min-height: 100vh;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-[#0b0b0d] text-zinc-100 flex flex-col min-h-screen w-full">
+
+  <!-- ========================================== -->
+  <!--  TOP HEADER                          -->
+  <!-- ========================================== -->
+  <header class="sticky top-0 z-30 bg-[#121215]/95 backdrop-blur-md border-b border-zinc-800 w-full">
+    <div class="w-full max-w-full mx-auto px-4 sm:px-6 lg:px-10 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <button onclick="navigateTo('categories')" class="p-1.5 text-zinc-200 hover:text-white transition" aria-label="Categories Page">
+          <i class="fa-solid fa-bars text-lg"></i>
+        </button>
+        <button onclick="navigateTo('home')" class="font-extrabold text-xl tracking-tight text-white">
+          Brainiac<span class="text-zinc-400 font-medium text-sm ml-1">Merchandise</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-3 text-zinc-200">
+        <button onclick="navigateTo('home', true)" class="p-1.5 hover:text-white transition" aria-label="Search Products">
+          <i class="fa-solid fa-magnifying-glass text-base"></i>
+        </button>
+
+        <button onclick="navigateTo('account')" class="p-1.5 hover:text-white transition flex items-center gap-1.5" aria-label="Account Page">
+          <i class="fa-regular fa-user text-base"></i>
+          <span id="accountLabel" class="hidden sm:inline text-xs font-medium text-zinc-300">Account</span>
+        </button>
+        <button id="signOutBtn" onclick="handleSignOut()" class="hidden text-[11px] font-medium px-2 py-1 rounded bg-zinc-800 text-zinc-300 hover:text-white transition">
+          Out
+        </button>
+
+        <button onclick="navigateTo('cart')" class="relative p-1.5 hover:text-white transition" aria-label="Shopping Bag Page">
+          <i class="fa-solid fa-cart-shopping text-base"></i>
+          <span id="cartBadge" class="absolute -top-1 -right-1 bg-indigo-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center hidden">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================== -->
+  <!--  HOME                -->
+  <!-- ========================================== -->
+  <section id="page-home" class="page-view w-full max-w-full mx-auto px-4 sm:px-6 lg:px-10 py-4 space-y-5 flex-grow">
+
+    <!-- Category Tabs on Home -->
+    <nav class="border-b border-zinc-800 overflow-x-auto no-scrollbar w-full">
+      <div id="categoryTabs" class="flex items-center gap-6 h-10 text-sm font-medium whitespace-nowrap">
+        <button data-cat="All" onclick="setCategory('All')" class="cat-tab text-white border-b-2 border-white h-full flex items-center">All</button>
+        <button data-cat="Drops" onclick="setCategory('Drops')" class="cat-tab text-zinc-400 hover:text-white h-full flex items-center">New Drops</button>
+        <button data-cat="Women" onclick="setCategory('Women')" class="cat-tab text-zinc-400 hover:text-white h-full flex items-center">Women</button>
+        <button data-cat="Men" onclick="setCategory('Men')" class="cat-tab text-zinc-400 hover:text-white h-full flex items-center">Men</button>
+        <button data-cat="Kids" onclick="setCategory('Kids')" class="cat-tab text-zinc-400 hover:text-white h-full flex items-center">Kids</button>
+        <button data-cat="Active" onclick="setCategory('Active')" class="cat-tab text-zinc-400 hover:text-white h-full flex items-center">Active &gt;</button>
+      </div>
+    </nav>
+
+    <!-- Shipping Promo Banner -->
+    <div class="bg-[#1e245c] border border-indigo-400/20 rounded-xl p-3.5 flex items-center gap-3.5 shadow-md w-full">
+      <div class="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center shrink-0 text-white">
+        <i class="fa-solid fa-truck-fast text-lg"></i>
+      </div>
+      <div class="min-w-0">
+        <p class="text-sm font-bold text-white leading-snug">Free delivery</p>
+        <p class="text-xs text-indigo-200/80">On orders over R50*</p>
+      </div>
+    </div>
+
+    <!-- Featured Split Campaign Card -->
+    <div class="rounded-2xl overflow-hidden border border-zinc-800 bg-[#151519] shadow-lg w-full">
+      <div class="grid grid-cols-1 md:grid-cols-2">
+        <div class="flex flex-col">
+          <div class="bg-[#d7d8dc] text-zinc-950 p-4 sm:p-6 flex-1 flex flex-col justify-between">
+            <span class="text-[10px] font-extrabold tracking-wider uppercase bg-zinc-950 text-white px-2 py-0.5 rounded w-fit">SEASON EDIT</span>
+            <div class="my-2">
+              <p class="text-xl sm:text-2xl font-extrabold leading-none tracking-tight">WEEKEND</p>
+              <p class="text-xl sm:text-2xl font-extrabold leading-none tracking-tight">DROP</p>
+            </div>
+            <button onclick="setCategory('Drops')" class="bg-[#2563eb] text-white text-[11px] font-bold px-2.5 py-1.5 rounded w-fit flex items-center gap-1 hover:bg-blue-500 transition">
+              SHOP NOW <i class="fa-solid fa-arrow-up-right text-[10px]"></i>
+            </button>
+          </div>
+          <div class="bg-gradient-to-br from-slate-700 via-indigo-900 to-zinc-900 text-white p-4 sm:p-6 flex-1 flex flex-col justify-between">
+            <p class="text-xs font-bold uppercase tracking-wider text-indigo-200">LIMITED BUNDLES</p>
+            <p class="text-2xl sm:text-3xl font-extrabold leading-none">SAVE UP TO 100%</p>
+            <span class="text-[10px] font-bold uppercase tracking-wider bg-purple-600 text-white px-2 py-0.5 rounded w-fit">ONLINE EXCLUSIVE</span>
+          </div>
+        </div>
+
+        <div class="relative min-h-[250px] md:min-h-[340px] bg-zinc-900">
+          <img src="images/BB0001.jpeg" alt="Featured hoodie look" class="w-full h-full object-cover" />
+          <span class="absolute top-2.5 right-2.5 bg-zinc-950 text-white text-[10px] font-extrabold px-2 py-1 rounded">
+            FRESH IN
+          </span>
+          <span class="absolute bottom-3 left-2.5 bg-zinc-950 text-white text-[10px] font-extrabold px-2 py-1 rounded">
+            DON'T MISS OUT!
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Editorial Feature Banner -->
+    <div onclick="setCategory('Women')" class="cursor-pointer rounded-2xl overflow-hidden border border-zinc-800 relative h-[320px] sm:h-[400px] bg-[#a78bfa] group w-full">
+      <img src="images/store.jpeg" alt="Editorial portrait" class="w-full h-full object-cover object-top group-hover:scale-105 transition duration-500" />
+      <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent flex items-end p-4 sm:p-6">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-purple-200">Welcome To Brainiac Store</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1 w-full">
+      <div>
+        <h2 id="catalogHeading" class="text-lg font-bold text-white">All Pieces</h2>
+        <p class="text-xs text-zinc-400">Tap any item to view full details or sign in to add to your bag.</p>
+      </div>
+      <div class="relative w-full sm:w-72">
+        <i class="fa-solid fa-magnifying-glass text-xs text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+        <input id="searchInput" type="text" oninput="renderProducts()" placeholder="Search items..." class="w-full bg-[#151519] border border-zinc-800 rounded-lg pl-8 pr-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500" />
+      </div>
+    </div>
+
+    <!-- Product Cards Grid -->
+    <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pb-6 w-full"></div>
+  </section>
+
+  <!-- ========================================== -->
+  <!--  CATEGORIES PAGE                    -->
+  <!-- ========================================== -->
+  <section id="page-categories" class="page-view hidden w-full max-w-full mx-auto px-4 sm:px-6 lg:px-10 py-5 space-y-4 flex-grow">
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="text-xl font-bold text-white">Shop by Category</h1>
+        <p class="text-xs text-zinc-400">Choose a section to open its items on the storefront page.</p>
+      </div>
+      <button onclick="navigateTo('home')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-zinc-800 text-zinc-200 hover:bg-zinc-700 transition">
+        Back to Home
+      </button>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 w-full">
+      <div onclick="selectCategoryPage('Men')" class="relative h-32 sm:h-40 rounded-xl overflow-hidden cursor-pointer group border border-zinc-800 bg-amber-900/40">
+        <img src="images/B0005.jpeg" alt="Men" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 opacity-70" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent p-3 flex items-end">
+          <h3 class="text-lg font-extrabold text-white tracking-tight">Men</h3>
+        </div>
+      </div>
+
+      <div onclick="selectCategoryPage('Kids')" class="relative h-32 sm:h-40 rounded-xl overflow-hidden cursor-pointer group border border-zinc-800 bg-sky-900/40">
+        <img src="images/B0004.jpeg" alt="Kids" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 opacity-70" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent p-3 flex items-end">
+          <h3 class="text-lg font-extrabold text-white tracking-tight">Beany</h3>
+        </div>
+      </div>
+
+      <div onclick="selectCategoryPage('Women')" class="relative h-32 sm:h-40 rounded-xl overflow-hidden cursor-pointer group border border-zinc-800 bg-purple-900/40">
+        <img src="images/B0003.jpeg" alt="Women" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 opacity-70" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent p-3 flex items-end">
+          <h3 class="text-lg font-extrabold text-white tracking-tight">Women</h3>
+        </div>
+      </div>
+
+      <div onclick="selectCategoryPage('Drops')" class="relative h-32 sm:h-40 rounded-xl overflow-hidden cursor-pointer group border border-zinc-800 bg-indigo-900/40">
+        <img src="images/BB0001.jpeg" alt="New Drops" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 opacity-70" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent p-3 flex items-end">
+          <h3 class="text-lg font-extrabold text-white tracking-tight">New Drops</h3>
+        </div>
+      </div>
+
+      <div onclick="selectCategoryPage('Active')" class="relative h-32 sm:h-40 rounded-xl overflow-hidden cursor-pointer group border border-zinc-800 bg-emerald-900/40">
+        <img src="images/B0002.jpeg" alt="Active" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 opacity-70" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent p-3 flex items-end">
+          <h3 class="text-lg font-extrabold text-white tracking-tight">Active</h3>
+        </div>
+      </div>
+
+      <div onclick="selectCategoryPage('Sale')" class="relative h-32 sm:h-40 rounded-xl overflow-hidden cursor-pointer group border border-zinc-800 bg-rose-900/40">
+        <div class="w-full h-full bg-gradient-to-br from-rose-700 via-rose-900 to-zinc-900 opacity-90"></div>
+        <div class="absolute inset-0 p-3 flex flex-col justify-between">
+          <span class="text-[9px] font-extrabold uppercase bg-white text-rose-950 px-2 py-0.5 rounded w-fit">UP TO 50% OFF</span>
+          <h3 class="text-lg font-extrabold text-white tracking-tight">Sale &amp; Offers</h3>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!--  ACCOUNT PAGE   -->
+  <!-- ========================================== -->
+  <section id="page-account" class="page-view hidden w-full max-w-full mx-auto px-4 sm:px-6 lg:px-10 py-6 space-y-4 flex-grow">
+    <div class="max-w-lg mx-auto w-full space-y-4">
+      <div class="flex items-center justify-between">
+        <h1 class="text-xl font-bold text-white">Customer Account</h1>
+        <button onclick="navigateTo('home')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-zinc-800 text-zinc-200 hover:bg-zinc-700 transition">
+          Back to Shop
+        </button>
+      </div>
+
+      <div id="accountNoticeBanner" class="hidden bg-amber-500/15 border border-amber-400/30 text-amber-200 rounded-xl p-3.5 text-xs">
+        Please sign in or create an account first to add items to your shopping bag.
+      </div>
+
+      <div class="bg-[#151519] border border-zinc-800 rounded-2xl p-5 space-y-4 w-full">
+        <div id="signedInView" class="hidden space-y-4">
+          <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 space-y-1 text-sm">
+            <p class="text-[10px] uppercase tracking-wider text-zinc-400 font-bold">Signed In As</p>
+            <p id="signedInEmail" class="font-semibold text-white break-all"></p>
+            <p id="signedInUid" class="text-[11px] text-zinc-500 break-all"></p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="navigateTo('home')" class="flex-1 bg-white text-zinc-950 font-bold py-2.5 rounded-lg hover:bg-zinc-200 transition text-sm">
+              Continue Shopping
+            </button>
+            <button onclick="handleSignOut()" class="border border-zinc-700 text-zinc-200 font-medium px-4 py-2.5 rounded-lg hover:bg-zinc-800 transition text-sm">
+              Sign Out
+            </button>
+          </div>
+        </div>
+
+        <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-3">
+          <div class="flex rounded-lg bg-zinc-900 p-1 text-xs font-semibold border border-zinc-800">
+            <button type="button" id="tabLogin" onclick="setAuthMode('login')" class="flex-1 py-2 rounded-md bg-white text-zinc-950 transition">
+              Sign In
+            </button>
+            <button type="button" id="tabSignup" onclick="setAuthMode('signup')" class="flex-1 py-2 rounded-md text-zinc-400 hover:text-white transition">
+              Create Account
+            </button>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-zinc-400 mb-1">Email Address</label>
+            <input type="email" id="authEmail" required placeholder="you@example.com" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-white" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-zinc-400 mb-1">Password</label>
+            <input type="password" id="authPassword" required minlength="6" placeholder="At least 6 characters" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-white" />
+          </div>
+
+          <p id="authMessage" class="text-xs text-rose-400 hidden"></p>
+
+          <button type="submit" id="authSubmitBtn" class="w-full bg-white text-zinc-950 font-bold py-3 rounded-lg hover:bg-zinc-200 transition text-sm">
+            Sign In
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!--  SHOPPING BAG PAGE                  -->
+  <!-- ========================================== -->
+  <section id="page-cart" class="page-view hidden w-full max-w-full mx-auto px-4 sm:px-6 lg:px-10 py-6 space-y-5 flex-grow">
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="text-xl font-bold text-white">Your Shopping Bag</h1>
+        <p class="text-xs text-zinc-400">Review sizes and quantities before checkout.</p>
+      </div>
+      <button onclick="navigateTo('home')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-zinc-800 text-zinc-200 hover:bg-zinc-700 transition">
+        Keep Shopping
+      </button>
+    </div>
+
+    <div class="bg-[#151519] border border-zinc-800 rounded-2xl p-4 sm:p-6 space-y-4 w-full">
+      <div id="cartItemsList" class="space-y-3"></div>
+
+      <div class="pt-4 border-t border-zinc-800 space-y-3">
+        <div class="flex justify-between items-center text-sm font-semibold">
+          <span>Subtotal</span>
+          <span id="cartSubtotal" class="text-white">R0.00</span>
+        </div>
+        <p id="freeShippingNotice" class="text-xs text-zinc-400">Add items over R50 for free delivery.</p>
+        <button id="checkoutBtn" onclick="openCheckoutPage()" class="w-full sm:w-auto sm:px-8 bg-white text-zinc-950 font-bold py-3 rounded-lg hover:bg-zinc-200 transition flex items-center justify-center gap-2 text-sm">
+          Proceed to Checkout <i class="fa-solid fa-arrow-right text-xs"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!--  CHECKOUT PAGE                      -->
+  <!-- ========================================== -->
+  <section id="page-checkout" class="page-view hidden w-full max-w-full mx-auto px-4 sm:px-6 lg:px-10 py-6 space-y-5 flex-grow">
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="text-xl font-bold text-white">Checkout</h1>
+        <p class="text-xs text-zinc-400">Enter your delivery details and choose how to pay.</p>
+      </div>
+      <button onclick="navigateTo('cart')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-zinc-800 text-zinc-200 hover:bg-zinc-700 transition">
+        Back to Bag
+      </button>
+    </div>
+
+    <div class="bg-[#151519] border border-zinc-800 rounded-2xl p-5 sm:p-6 space-y-5 w-full">
+      <div class="bg-zinc-900 p-4 rounded-xl border border-zinc-800">
+        <h4 class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-2">Order Summary</h4>
+        <div id="checkoutSummaryItems" class="space-y-1 text-sm border-b border-zinc-800 pb-2 mb-2"></div>
+        <div class="flex justify-between text-xs text-zinc-400">
+          <span>Subtotal</span>
+          <span id="summarySubtotal">R0.00</span>
+        </div>
+        <div class="flex justify-between text-xs text-zinc-400 mt-1">
+          <span>Delivery (Free over R50)</span>
+          <span id="summaryShipping">R5.00</span>
+        </div>
+        <div class="flex justify-between font-bold text-sm text-white mt-2 pt-2 border-t border-zinc-800">
+          <span>Total Payable</span>
+          <span id="summaryTotal">R0.00</span>
+        </div>
+      </div>
+
+      <form id="checkoutForm" onsubmit="processOrder(event)" class="space-y-3.5">
+        <h4 class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Delivery Details</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input type="text" id="custName" required placeholder="Full Name" class="bg-zinc-900 border border-zinc-700 rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-white" />
+          <input type="tel" id="custPhone" required placeholder="Phone Number" class="bg-zinc-900 border border-zinc-700 rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-white" />
+        </div>
+        <input type="email" id="custEmail" required placeholder="Email Address" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-white" />
+        <input type="text" id="custAddress" required placeholder="Street Address / City / Postal Code" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-white" />
+
+        <h4 class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 pt-1">Payment Method</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <label class="flex items-center justify-between bg-zinc-900 border border-zinc-700 p-3 rounded-lg cursor-pointer hover:border-white">
+            <span class="flex items-center gap-2 text-sm font-medium">
+              <input type="radio" name="payment" value="card" checked class="accent-indigo-500" /> Instant EFT / Credit Card
+            </span>
+            <i class="fa-regular fa-credit-card text-zinc-400"></i>
+          </label>
+        </div>
+
+        <button type="submit" id="paySubmitBtn" class="w-full sm:w-auto sm:px-8 bg-white text-zinc-950 font-bold py-3.5 rounded-lg hover:bg-zinc-200 transition mt-3 text-sm">
+          Pay &amp; Complete Order
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!--  ORDER CONFIRMATION PAGE            -->
+  <!-- ========================================== -->
+  <section id="page-confirmation" class="page-view hidden w-full max-w-full mx-auto px-4 sm:px-6 lg:px-10 py-8 flex-grow">
+    <div class="max-w-lg mx-auto bg-[#151519] border border-zinc-800 text-zinc-100 rounded-2xl p-6 text-center space-y-4 shadow-2xl w-full">
+      <div class="w-14 h-14 bg-emerald-500/15 text-emerald-400 rounded-full flex items-center justify-center mx-auto text-xl">
+        <i class="fa-solid fa-check"></i>
+      </div>
+      <div>
+        <h1 class="text-lg font-bold text-white">Order Confirmed!</h1>
+        <p class="text-xs text-zinc-400 mt-1">Thank you for shopping with Brainiac Merchandise.</p>
+      </div>
+      <div class="bg-zinc-900 p-3.5 rounded-xl border border-zinc-800 text-left text-xs space-y-1.5">
+        <div class="flex justify-between">
+          <span class="text-zinc-400">Order Reference:</span>
+          <span id="confRef" class="font-bold text-white">#ORD-0000</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-zinc-400">Customer:</span>
+          <span id="confName" class="font-medium text-zinc-200">-</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-zinc-400">Account:</span>
+          <span id="confAccount" class="font-medium text-zinc-200">Guest</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-zinc-400">Total Payable:</span>
+          <span id="confTotal" class="font-bold text-white">R0.00</span>
+        </div>
+      </div>
+      <button onclick="navigateTo('home')" class="w-full bg-white text-zinc-950 py-2.5 rounded-lg font-bold text-sm hover:bg-zinc-200 transition">
+        Continue Shopping
+      </button>
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- PRODUCT DETAIL POPUP MODAL                 -->
+  <!-- ========================================== -->
+  <div id="productDetailModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm overflow-y-auto">
+    <div class="min-h-full w-full flex items-start justify-center p-3 sm:p-6">
+      <div class="w-full max-w-5xl bg-white text-zinc-900 rounded-2xl shadow-2xl border border-zinc-200 overflow-hidden my-4">
+        <!-- Modal Top Bar -->
+        <div class="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-zinc-200 bg-zinc-50">
+          <nav id="modalBreadcrumb" class="text-xs text-zinc-500 truncate"></nav>
+          <button onclick="closeProductDetail()" class="w-8 h-8 rounded-full bg-zinc-200/80 hover:bg-zinc-300 text-zinc-800 flex items-center justify-center shrink-0 transition" aria-label="Close product details">
+            <i class="fa-solid fa-xmark text-sm"></i>
+          </button>
+        </div>
+
+        <!-- Two-Column Product Detail Body -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 p-4 sm:p-6">
+          <!-- Left Column: Main Gallery + Thumbnails -->
+          <div class="lg:col-span-6 space-y-3">
+            <div class="relative bg-zinc-100 rounded-xl overflow-hidden aspect-[4/4] flex items-center justify-center border border-zinc-200">
+              <img id="modalMainImg" src="" alt="" class="w-full h-full object-cover" />
+              <div class="absolute top-3 left-3 flex flex-col gap-1.5">
+                <span id="modalBadgeNew" class="bg-zinc-950 text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded">NEW</span>
+                <span id="modalBadgeLocal" class="bg-zinc-950/90 text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded">LOCALLY MADE</span>
+              </div>
+              <button type="button" onclick="stepModalImage(-1)" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-zinc-900 shadow flex items-center justify-center border border-zinc-200" aria-label="Previous image">
+                <i class="fa-solid fa-chevron-left text-xs"></i>
+              </button>
+              <button type="button" onclick="stepModalImage(1)" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-zinc-900 shadow flex items-center justify-center border border-zinc-200" aria-label="Next image">
+                <i class="fa-solid fa-chevron-right text-xs"></i>
+              </button>
+            </div>
+
+            <div id="modalThumbnails" class="flex items-center justify-center gap-2.5 flex-wrap"></div>
+          </div>
+
+          <!-- Right Column: Title, Price, Colour, Size, Add to Cart, Description & Accordions -->
+          <div class="lg:col-span-6 space-y-4">
+            <div class="space-y-1">
+              <h2 id="modalTitle" class="text-xl sm:text-2xl font-bold text-zinc-900 leading-snug"></h2>
+              <p id="modalBrand" class="text-xs font-medium text-zinc-500"></p>
+              <p id="modalPrice" class="text-xl font-extrabold text-zinc-900 pt-1"></p>
+              <p id="modalInstalments" class="text-xs text-zinc-600"></p>
+            </div>
+
+            <!-- Colour Selector -->
+            <div class="space-y-2 pt-1">
+              <div class="text-xs font-semibold text-zinc-800">
+                Colour <span id="modalSelectedColour" class="font-normal text-zinc-600 ml-1"></span>
+              </div>
+              <div id="modalColourOptions" class="flex items-center gap-2.5"></div>
+            </div>
+
+            <!-- Size Selector + Fit Finder Banner -->
+            <div class="space-y-2.5 pt-1">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-zinc-800">Size</span>
+                <span class="text-zinc-500 flex items-center gap-1.5">
+                  <span class="font-bold tracking-tight text-zinc-800">FIT FINDER</span>
+                  <button type="button" onclick="toggleFitTip()" class="underline text-zinc-700 hover:text-zinc-950">Find your size</button>
+                </span>
+              </div>
+
+              <div id="fitFinderBanner" class="hidden bg-indigo-100/80 border border-indigo-200 text-zinc-900 rounded-lg p-3 flex items-start justify-between gap-2 text-xs">
+                <div>
+                  <p class="font-bold">Not sure of your size?</p>
+                  <p class="text-zinc-700 mt-0.5">Check if it'll fit before you buy. Most shoppers pick their true everyday size.</p>
+                </div>
+                <button type="button" onclick="toggleFitTip()" class="text-zinc-700 hover:text-zinc-950 p-0.5" aria-label="Dismiss size tip">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+
+              <div id="modalSizeButtons" class="flex flex-wrap gap-2">
+                <button type="button" data-size="XS" onclick="selectModalSize('XS')" class="modal-size-btn min-w-[44px] px-3 py-2 text-xs font-semibold border border-zinc-300 rounded text-zinc-800 hover:border-zinc-900 transition">XS</button>
+                <button type="button" data-size="S" onclick="selectModalSize('S')" class="modal-size-btn min-w-[44px] px-3 py-2 text-xs font-semibold border border-zinc-300 rounded text-zinc-800 hover:border-zinc-900 transition">S</button>
+                <button type="button" data-size="M" onclick="selectModalSize('M')" class="modal-size-btn min-w-[44px] px-3 py-2 text-xs font-semibold border border-zinc-300 rounded text-zinc-800 hover:border-zinc-900 transition">M</button>
+                <button type="button" data-size="L" onclick="selectModalSize('L')" class="modal-size-btn min-w-[44px] px-3 py-2 text-xs font-semibold border border-zinc-300 rounded text-zinc-800 hover:border-zinc-900 transition">L</button>
+                <button type="button" data-size="XL" onclick="selectModalSize('XL')" class="modal-size-btn min-w-[44px] px-3 py-2 text-xs font-semibold border border-zinc-300 rounded text-zinc-800 hover:border-zinc-900 transition">XL</button>
+              </div>
+            </div>
+
+            <!-- Delivery Callout Box -->
+            <div class="bg-amber-50 border border-amber-200/80 rounded-lg p-3 flex items-center gap-3 text-xs text-zinc-800">
+              <i class="fa-solid fa-gift text-rose-500 text-base shrink-0"></i>
+              <div class="leading-relaxed">
+                <p class="font-bold text-zinc-900">Fast local dispatch</p>
+                <p class="text-zinc-600">Usually 2-4 working days. Free collection or delivery from R50.</p>
+              </div>
+            </div>
+
+            <!-- Wishlist + Primary Add to Cart CTA -->
+            <div class="flex items-stretch gap-2.5 pt-1">
+              <button type="button" id="modalWishBtn" onclick="toggleModalWishlist()" class="w-12 rounded-lg border border-zinc-300 bg-zinc-50 hover:bg-zinc-100 text-zinc-800 flex items-center justify-center transition" aria-label="Save item">
+                <i id="modalWishIcon" class="fa-regular fa-heart text-base"></i>
+              </button>
+              <button type="button" id="modalAddCartBtn" onclick="addFromModal()" class="flex-1 bg-[#4f46e5] hover:bg-[#4338ca] text-white font-bold py-3 px-5 rounded-lg text-sm flex items-center justify-center gap-2.5 shadow transition">
+                <span>Add to cart</span>
+                <i class="fa-solid fa-cart-shopping text-xs"></i>
+              </button>
+            </div>
+
+            <!-- Sold By  -->
+            <div class="space-y-1.5 pt-1">
+              <p class="text-xs font-semibold text-zinc-700">Sold by</p>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span class="px-4 py-2 rounded-lg border border-zinc-200 bg-zinc-50 font-extrabold text-sm tracking-tight text-zinc-900">
+                  Brainiac
+                </span>
+              </div>
+              <p id="storeCheckNotice" class="hidden text-xs text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg p-2.5">
+                Available for click &amp; collect and local dispatch from Brainiac Merchandise fulfillment.
+              </p>
+            </div>
+
+            <!-- Description & Bullet Points -->
+            <div class="space-y-2.5 pt-2 border-t border-zinc-200 text-xs text-zinc-700 leading-relaxed">
+              <p id="modalDescription"></p>
+              <ul id="modalHighlights" class="space-y-1.5 list-disc pl-4 text-zinc-700"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lower Product Specs, Info Table & Accordions -->
+        <div class="px-4 sm:px-6 pb-6 space-y-4 border-t border-zinc-200 pt-5">
+          <p id="modalSku" class="text-xs font-medium text-zinc-600"></p>
+
+          <!-- Product Information Accordion & Table -->
+          <div class="border-b border-zinc-200 pb-4">
+            <button type="button" onclick="toggleAccordion('info')" class="w-full flex items-center justify-between py-2 text-left text-sm font-bold text-zinc-900">
+              <span>Product information</span>
+              <i id="accIcon-info" class="fa-solid fa-chevron-up text-xs text-zinc-600"></i>
+            </button>
+            <div id="accPanel-info" class="mt-2 border border-zinc-200 rounded-lg overflow-hidden divide-y divide-zinc-200 text-xs">
+              <div class="p-3 bg-white">
+                <div class="font-bold text-zinc-900">Garment Type</div>
+                <div id="specType" class="text-zinc-700 mt-0.5"></div>
+              </div>
+              <div class="p-3 bg-white">
+                <div class="font-bold text-zinc-900">Neckline / Collar</div>
+                <div id="specNeckline" class="text-zinc-700 mt-0.5"></div>
+              </div>
+              <div class="p-3 bg-white">
+                <div class="font-bold text-zinc-900">Fit</div>
+                <div id="specFit" class="text-zinc-700 mt-0.5"></div>
+              </div>
+              <div class="p-3 bg-white">
+                <div class="font-bold text-zinc-900">Sleeve length</div>
+                <div id="specSleeve" class="text-zinc-700 mt-0.5"></div>
+              </div>
+              <div class="p-3 bg-white">
+                <div class="font-bold text-zinc-900">Material composition</div>
+                <div id="specMaterial" class="text-zinc-700 mt-0.5"></div>
+              </div>
+              <div class="p-3 bg-white">
+                <div class="font-bold text-zinc-900">Model size &amp; measurements</div>
+                <div id="specModel" class="text-zinc-700 mt-0.5"></div>
+              </div>
+              <div class="grid grid-cols-2 bg-white">
+                <div class="p-3 font-bold text-zinc-900">Is locally made</div>
+                <div id="specLocal" class="p-3 text-zinc-700"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Instalments Accordion -->
+          <div class="border-b border-zinc-200 pb-2">
+            <button type="button" onclick="toggleAccordion('instalments')" class="w-full flex items-center justify-between py-2.5 text-left text-sm font-bold text-zinc-900">
+              <span>Instalments</span>
+              <i id="accIcon-instalments" class="fa-solid fa-chevron-down text-xs text-zinc-600"></i>
+            </button>
+            <div id="accPanel-instalments" class="hidden pb-3 text-xs text-zinc-600 leading-relaxed">
+              Split eligible orders into flexible monthly instalments or pay in full at checkout.
+            </div>
+          </div>
+
+          <!-- Shipping Accordion -->
+          <div class="border-b border-zinc-200 pb-2">
+            <button type="button" onclick="toggleAccordion('shipping')" class="w-full flex items-center justify-between py-2.5 text-left text-sm font-bold text-zinc-900">
+              <span>Shipping</span>
+              <i id="accIcon-shipping" class="fa-solid fa-chevron-down text-xs text-zinc-600"></i>
+            </button>
+            <div id="accPanel-shipping" class="hidden pb-3 text-xs text-zinc-600 leading-relaxed">
+              Free delivery and collect on orders over R50. Orders under R50 carry a R5 standard delivery fee.
+            </div>
+          </div>
+
+          <!-- Returns Accordion -->
+          <div class="pb-1">
+            <button type="button" onclick="toggleAccordion('returns')" class="w-full flex items-center justify-between py-2.5 text-left text-sm font-bold text-zinc-900">
+              <span>Returns</span>
+              <i id="accIcon-returns" class="fa-solid fa-chevron-down text-xs text-zinc-600"></i>
+            </button>
+            <div id="accPanel-returns" class="hidden pb-2 text-xs text-zinc-600 leading-relaxed">
+              Unworn items .
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-[#121215] border-t border-zinc-800 py-6 text-center text-xs text-zinc-500 w-full">
+    &copy; 2026 Brainiac Merchandise. All rights reserved.
+  </footer>
+
+  <!-- ========================================== -->
+  <!-- FIREBASE AUTH  MULTI-PAGE STORE LOGIC     -->
+  <!-- ========================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+ 
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const PRODUCTS = [
+      {
+        id: 1,
+        name: "Heavyweight Boxy Tee",
+        category: "Men",
+        price: 0,
+        sku:" null",
+        isNew: true,
+        isLocal: true,
+        image: "images/B0005.jpeg",
+        gallery: [
+          "images/B0005.jpeg",
+        ],
+        colours: [
+          { name: "Ivory", swatch: "#f4f3ee" },
+          { name: "Obsidian", swatch: "#18181b" }
+        ],
+        description: " null",
+        highlights: [
+         " null"
+        ],
+        specs: {
+          type: "Boxy T-Shirt",
+          neckline: " null",
+          fit:" null",
+          sleeve: " null",
+          material: " null",
+          model: " null",
+          local: "Yes"
+        }
+      },
+      {
+        id: 2,
+        name: "Brainiac Short",
+        category: "Drops",
+        price: 0,
+        sku: "SKU:null",
+        isNew: true,
+        isLocal: true,
+        image: "images/B0002.jpeg",
+        gallery: [
+          "images/B0002.jpeg",
+        ],
+        colours: [
+          { name: "Slate Blue", swatch: "#6b8fb8" },
+          { name: "Charcoal", swatch: "#27272a" }
+        ],
+        description:" null",
+        highlights: [
+         " null"
+        ],
+        specs: {
+          type:" null",
+          neckline:" null",
+          fit: "Oversized",
+          sleeve: " null",
+          material:" null",
+          model: " null",
+          local: "Yes"
+        }
+      },
+      {
+        id: 3,
+        name: "Relaxed Fit Vest",
+        category: "Men",
+        price: 0,
+        sku: "SKU: null",
+        isNew: false,
+        isLocal: true,
+        image: "images/B0001.jpeg",
+        gallery: [
+          "images/B0001.jpeg",
+        ],
+        colours: [
+          { name: "Washed Indigo", swatch: "#4b6584" }
+        ],
+        description: " null",
+        highlights: [
+         " null"
+        ],
+        specs: {
+          type: "Denim Jeans",
+          neckline:" null",
+          fit: "Relaxed",
+          sleeve:" null",
+          material: " null",
+          model: " null",
+          local: "Yes"
+        }
+      },
+      {
+        id: 4,
+        name: "Beany",
+        category: "Hats",
+        price: 0,
+        sku:" null",
+        isNew: true,
+        isLocal: true,
+        image: "images/B0004.jpeg",
+        gallery: [
+          "images/B0004.jpeg"
+        ],
+        colours: [
+          { name: "Navy Stripe", swatch: "#1e3a8a" }
+        ],
+        description: "null.",
+        highlights: [
+          " null",
+          " null",
+        ],
+        specs: {
+          type: "Beany",
+          neckline: "",
+          fit: "Regular",
+          sleeve: "",
+          material: "100% Cotton",
+          model: "",
+          local: "Yes"
+        }
+      },
+      {
+        id: 5,
+        name: "null",
+        category: "Women",
+        price: 0,
+        sku: "null",
+        isNew: false,
+        isLocal: true,
+        image: "images/B0003.jpeg",
+        gallery: [
+          "images/B0003.jpeg"
+        ],
+        colours: [
+          { name: "Cream", swatch: "#f5f2eb" },
+          { name: "Lilac", swatch: "#c4b5fd" }
+        ],
+        description: " null",
+        highlights: [
+         " null"
+        ],
+        specs: {
+          type: " null",
+          neckline:" null",
+          fit: "Relaxed",
+          sleeve: " null",
+          material: " null",
+          model: " null",
+          local: "Yes"
+        }
+      },
+        
+    ];
+
+    const VALID_PAGES = ['home', 'categories', 'account', 'cart', 'checkout', 'confirmation'];
+
+    let cart = JSON.parse(localStorage.getItem('Brainiac_store_cart')) || [];
+    let currentUser = null;
+    let authMode = 'login';
+    let activeCategory = 'All';
+    let requireAccountNotice = false;
+
+    // Product Detail Modal State
+    let activeModalProduct = null;
+    let activeModalGalleryIndex = 0;
+    let activeModalColourIndex = 0;
+    let activeModalSize = 'M';
+    let modalWishlisted = false;
+
+    window.openProductDetail = function (productId) {
+      const prod = PRODUCTS.find(p => p.id === productId);
+      if (!prod) return;
+
+      activeModalProduct = prod;
+      activeModalGalleryIndex = 0;
+      activeModalColourIndex = 0;
+      activeModalSize = document.getElementById(`size-${productId}`)?.value || 'M';
+      modalWishlisted = false;
+
+      document.getElementById('modalBreadcrumb').innerHTML =
+        `Brainiac Merchandise / ${prod.category} / Clothing / <span class="text-zinc-900 font-semibold">${prod.name}</span>`;
+
+      document.getElementById('modalBadgeNew').classList.toggle('hidden', !prod.isNew);
+      document.getElementById('modalBadgeLocal').classList.toggle('hidden', !prod.isLocal);
+
+      document.getElementById('modalTitle').innerText = prod.name;
+      document.getElementById('modalBrand').innerText = "Brainiac Merchandise";
+      document.getElementById('modalPrice').innerText = `R${prod.price.toFixed(2)}`;
+      const halfPrice = (prod.price / 2).toFixed(2);
+      document.getElementById('modalInstalments').innerHTML =
+        `Or 2 payments of R${halfPrice} at 0% interest. <span class="underline text-zinc-800 cursor-pointer" onclick="toggleAccordion('instalments', true)">Details</span>`;
+
+      renderModalColours();
+      selectModalSize(activeModalSize);
+      renderModalGallery();
+      updateModalWishlistButton();
+
+      document.getElementById('modalDescription').innerText = prod.description;
+      document.getElementById('modalHighlights').innerHTML = prod.highlights.map(h => `<li>${h}</li>`).join('');
+      document.getElementById('modalSku').innerText = prod.sku;
+
+      document.getElementById('specType').innerText = prod.specs.type;
+      document.getElementById('specNeckline').innerText = prod.specs.neckline;
+      document.getElementById('specFit').innerText = prod.specs.fit;
+      document.getElementById('specSleeve').innerText = prod.specs.sleeve;
+      document.getElementById('specMaterial').innerText = prod.specs.material;
+      document.getElementById('specModel').innerText = prod.specs.model;
+      document.getElementById('specLocal').innerText = prod.specs.local;
+
+      document.getElementById('fitFinderBanner').classList.add('hidden');
+      document.getElementById('storeCheckNotice').classList.add('hidden');
+
+      document.getElementById('productDetailModal').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    };
+
+    window.closeProductDetail = function () {
+      document.getElementById('productDetailModal').classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+      activeModalProduct = null;
+    };
+
+    function renderModalGallery() {
+      if (!activeModalProduct) return;
+      const images = activeModalProduct.gallery && activeModalProduct.gallery.length
+        ? activeModalProduct.gallery
+        : [activeModalProduct.image];
+      activeModalGalleryIndex = ((activeModalGalleryIndex % images.length) + images.length) % images.length;
+
+      const mainImg = document.getElementById('modalMainImg');
+      mainImg.src = images[activeModalGalleryIndex];
+      mainImg.alt = activeModalProduct.name;
+
+      const thumbsWrap = document.getElementById('modalThumbnails');
+      thumbsWrap.innerHTML = images.map((src, idx) => {
+        const active = idx === activeModalGalleryIndex;
+        return `
+          <button type="button" onclick="setModalGalleryIndex(${idx})" class="w-12 h-14 rounded overflow-hidden border-2 transition ${active ? 'border-zinc-900' : 'border-zinc-200 opacity-70 hover:opacity-100'}">
+            <img src="${src}" alt="${activeModalProduct.name} view ${idx + 1}" class="w-full h-full object-cover" />
+          </button>
+        `;
+      }).join('');
+    }
+
+    window.setModalGalleryIndex = function (idx) {
+      activeModalGalleryIndex = idx;
+      renderModalGallery();
+    };
+
+    window.stepModalImage = function (delta) {
+      activeModalGalleryIndex += delta;
+      renderModalGallery();
+    };
+
+    function renderModalColours() {
+      if (!activeModalProduct) return;
+      const colours = activeModalProduct.colours || [{ name: "Standard", swatch: "#27272a" }];
+      const chosen = colours[activeModalColourIndex] || colours[0];
+      document.getElementById('modalSelectedColour').innerText = chosen.name;
+
+      document.getElementById('modalColourOptions').innerHTML = colours.map((c, idx) => {
+        const selected = idx === activeModalColourIndex;
+        return `
+          <button type="button" onclick="selectModalColour(${idx})" title="${c.name}" class="p-0.5 rounded border-2 transition ${selected ? 'border-zinc-900' : 'border-zinc-300 hover:border-zinc-500'}">
+            <span class="block w-7 h-7 rounded-sm border border-black/10" style="background-color: ${c.swatch};"></span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    window.selectModalColour = function (idx) {
+      activeModalColourIndex = idx;
+      renderModalColours();
+    };
+
+    window.selectModalSize = function (size) {
+      activeModalSize = size;
+      document.querySelectorAll('.modal-size-btn').forEach(btn => {
+        const isSelected = btn.dataset.size === size;
+        btn.className = isSelected
+          ? "modal-size-btn min-w-[44px] px-3 py-2 text-xs font-bold border-2 border-zinc-900 bg-zinc-900 text-white rounded transition"
+          : "modal-size-btn min-w-[44px] px-3 py-2 text-xs font-semibold border border-zinc-300 rounded text-zinc-800 hover:border-zinc-900 transition";
+      });
+    };
+
+    window.toggleFitTip = function () {
+      document.getElementById('fitFinderBanner').classList.toggle('hidden');
+    };
+
+    window.toggleStoreCheckNotice = function () {
+      document.getElementById('storeCheckNotice').classList.toggle('hidden');
+    };
+
+    function updateModalWishlistButton() {
+      const icon = document.getElementById('modalWishIcon');
+      if (modalWishlisted) {
+        icon.className = "fa-solid fa-heart text-base text-rose-600";
+      } else {
+        icon.className = "fa-regular fa-heart text-base text-zinc-800";
+      }
+    }
+
+    window.toggleModalWishlist = function () {
+      modalWishlisted = !modalWishlisted;
+      updateModalWishlistButton();
+    };
+
+    window.toggleAccordion = function (key, forceOpen = false) {
+      const panel = document.getElementById(`accPanel-${key}`);
+      const icon = document.getElementById(`accIcon-${key}`);
+      if (!panel || !icon) return;
+
+      const isHidden = panel.classList.contains('hidden');
+      const shouldOpen = forceOpen ? true : isHidden;
+
+      panel.classList.toggle('hidden', !shouldOpen);
+      icon.className = shouldOpen
+        ? "fa-solid fa-chevron-up text-xs text-zinc-600"
+        : "fa-solid fa-chevron-down text-xs text-zinc-600";
+    };
+
+    window.addFromModal = function () {
+      if (!activeModalProduct) return;
+      if (!currentUser) {
+        closeProductDetail();
+        requireAccountNotice = true;
+        navigateTo('account');
+        return;
+      }
+
+      const prod = activeModalProduct;
+      const size = activeModalSize;
+      const existing = cart.find(item => item.id === prod.id && item.size === size);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ ...prod, size, qty: 1 });
+      }
+
+      saveCart();
+      closeProductDetail();
+      navigateTo('cart');
+    };
+
+    window.navigateTo = function (pageName, focusSearchAfter = false) {
+      const target = VALID_PAGES.includes(pageName) ? pageName : 'home';
+
+      document.querySelectorAll('.page-view').forEach(section => {
+        section.classList.add('hidden');
+      });
+
+      const activeSection = document.getElementById(`page-${target}`);
+      if (activeSection) {
+        activeSection.classList.remove('hidden');
+      }
+
+      const noticeBanner = document.getElementById('accountNoticeBanner');
+      if (noticeBanner) {
+        if (target === 'account' && requireAccountNotice && !currentUser) {
+          noticeBanner.classList.remove('hidden');
+        } else {
+          noticeBanner.classList.add('hidden');
+          requireAccountNotice = false;
+        }
+      }
+
+      if (window.location.hash !== `#${target}`) {
+        history.pushState({ page: target }, '', `#${target}`);
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (target === 'home' && focusSearchAfter) {
+        setTimeout(() => {
+          const input = document.getElementById('searchInput');
+          input?.focus();
+        }, 200);
+      }
+    };
+
+    window.addEventListener('popstate', () => {
+      const hashPage = window.location.hash.replace('#', '') || 'home';
+      navigateTo(hashPage);
+    });
+
+    window.selectCategoryPage = function (cat) {
+      setCategory(cat);
+      navigateTo('home');
+    };
+
+    function getShippingCost(subtotal) {
+      if (subtotal === 0) return 0;
+      return subtotal >= 50 ? 0 : 5;
+    }
+
+    window.setCategory = function (cat) {
+      activeCategory = cat;
+      document.querySelectorAll('.cat-tab').forEach(btn => {
+        const isActive = btn.dataset.cat === cat;
+        btn.className = isActive
+          ? "cat-tab text-white border-b-2 border-white h-full flex items-center"
+          : "cat-tab text-zinc-400 hover:text-white h-full flex items-center";
+      });
+      document.getElementById('catalogHeading').innerText = cat === 'All' ? 'All Pieces' : cat;
+      renderProducts();
+    };
+
+    window.renderProducts = function () {
+      const grid = document.getElementById('productGrid');
+      const query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+
+      const filtered = PRODUCTS.filter(prod => {
+        const matchesCat = activeCategory === 'All' || prod.category === activeCategory;
+        const matchesQuery = !query || prod.name.toLowerCase().includes(query) || prod.category.toLowerCase().includes(query);
+        return matchesCat && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p class="col-span-full text-center text-sm text-zinc-400 py-8">No items match that category or filter.</p>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(prod => `
+        <div class="bg-[#151519] rounded-xl border border-zinc-800 overflow-hidden group hover:border-zinc-600 transition">
+          <img onclick="openProductDetail(${prod.id})" src="${prod.image}" alt="${prod.name}" class="w-full h-56 object-cover group-hover:scale-105 transition duration-500 cursor-pointer" />
+          <div class="p-4 space-y-3">
+            <div onclick="openProductDetail(${prod.id})" class="flex justify-between items-start gap-2 cursor-pointer">
+              <div>
+                <span class="text-[10px] uppercase tracking-wider text-zinc-400">${prod.category}</span>
+                <h3 class="font-semibold text-white text-sm hover:underline">${prod.name}</h3>
+              </div>
+              <span class="font-bold text-sm text-white">R${prod.price}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-zinc-400">Size:</span>
+              <select id="size-${prod.id}" class="bg-zinc-900 border border-zinc-700 text-xs text-white rounded px-2 py-1">
+                <option value="XS">XS</option>
+                <option value="S">S</option>
+                <option value="M" selected>M</option>
+                <option value="L">L</option>
+                <option value="XL">XL</option>
+              </select>
+            </div>
+            <button onclick="addToCart(${prod.id})" class="w-full bg-white text-zinc-950 text-xs font-bold py-2.5 rounded-lg hover:bg-zinc-200 transition flex items-center justify-center gap-2">
+              <i class="fa-solid ${currentUser ? 'fa-plus' : 'fa-lock'} text-[10px]"></i> ${currentUser ? 'Add to Bag' : 'Sign In to Add'}
+            </button>
+          </div>
+        </div>
+      `).join('');
+    };
+
+    // Account Page Logic
+    window.setAuthMode = function (mode) {
+      authMode = mode;
+      const tabLogin = document.getElementById('tabLogin');
+      const tabSignup = document.getElementById('tabSignup');
+      const submitBtn = document.getElementById('authSubmitBtn');
+      const msg = document.getElementById('authMessage');
+
+      msg.classList.add('hidden');
+
+      if (mode === 'login') {
+        tabLogin.className = "flex-1 py-2 rounded-md bg-white text-zinc-950 transition";
+        tabSignup.className = "flex-1 py-2 rounded-md text-zinc-400 hover:text-white transition";
+        submitBtn.innerText = "Sign In";
+      } else {
+        tabSignup.className = "flex-1 py-2 rounded-md bg-white text-zinc-950 transition";
+        tabLogin.className = "flex-1 py-2 rounded-md text-zinc-400 hover:text-white transition";
+        submitBtn.innerText = "Create Account";
+      }
+    };
+
+    function updateAccountPageView() {
+      const signedInView = document.getElementById('signedInView');
+      const authForm = document.getElementById('authForm');
+
+      if (currentUser) {
+        signedInView.classList.remove('hidden');
+        authForm.classList.add('hidden');
+        document.getElementById('signedInEmail').innerText = currentUser.email || 'Signed In';
+        document.getElementById('signedInUid').innerText = `UID: ${currentUser.uid}`;
+      } else {
+        signedInView.classList.add('hidden');
+        authForm.classList.remove('hidden');
+      }
+    }
+
+    window.handleAuthSubmit = async function (e) {
+      e.preventDefault();
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const msg = document.getElementById('authMessage');
+      const submitBtn = document.getElementById('authSubmitBtn');
+
+      msg.classList.add('hidden');
+      submitBtn.disabled = true;
+      submitBtn.innerText = authMode === 'login' ? "Signing In..." : "Creating Account...";
+
+      try {
+        if (authMode === 'login') {
+          await signInWithEmailAndPassword(auth, email, password);
+        } else {
+          await createUserWithEmailAndPassword(auth, email, password);
+        }
+        requireAccountNotice = false;
+        navigateTo('home');
+      } catch (err) {
+        msg.innerText = err.message || "Authentication failed.";
+        msg.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerText = authMode === 'login' ? "Sign In" : "Create Account";
+      }
+    };
+
+    window.handleSignOut = async function () {
+      try {
+        await signOut(auth);
+      } catch (err) {
+        console.error("Sign out error:", err);
+      }
+    };
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      const accountLabel = document.getElementById('accountLabel');
+      const signOutBtn = document.getElementById('signOutBtn');
+      const custEmailInput = document.getElementById('custEmail');
+
+      if (user) {
+        accountLabel.innerText = user.email ? user.email.split('@')[0] : 'Account';
+        signOutBtn.classList.remove('hidden');
+        if (custEmailInput && !custEmailInput.value) {
+          custEmailInput.value = user.email || '';
+        }
+      } else {
+        accountLabel.innerText = 'Account';
+        signOutBtn.classList.add('hidden');
+      }
+
+      updateAccountPageView();
+      renderProducts();
+    });
+
+    // Cart & Checkout Pages
+    window.addToCart = function (productId) {
+      if (!currentUser) {
+        requireAccountNotice = true;
+        navigateTo('account');
+        return;
+      }
+
+      const product = PRODUCTS.find(p => p.id === productId);
+      const size = document.getElementById(`size-${productId}`).value;
+
+      const existing = cart.find(item => item.id === productId && item.size === size);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ ...product, size, qty: 1 });
+      }
+
+      saveCart();
+      navigateTo('cart');
+    };
+
+    function saveCart() {
+      localStorage.setItem('Brainiac_store_cart', JSON.stringify(cart));
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+      const badge = document.getElementById('cartBadge');
+
+      if (totalQty > 0) {
+        badge.innerText = totalQty;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      const list = document.getElementById('cartItemsList');
+      if (cart.length === 0) {
+        list.innerHTML = `
+          <div class="text-center py-10 text-zinc-500 space-y-2">
+            <i class="fa-solid fa-bag-shopping text-3xl opacity-40"></i>
+            <p class="text-sm">Your shopping bag is empty.</p>
+          </div>
+        `;
+      } else {
+        list.innerHTML = cart.map(item => `
+          <div class="flex items-center gap-3 border-b border-zinc-800 pb-3">
+            <img src="${item.image}" alt="${item.name}" class="w-14 h-14 object-cover rounded-lg" />
+            <div class="flex-grow min-w-0">
+              <h4 class="text-xs font-semibold text-white truncate">${item.name}</h4>
+              <p class="text-[11px] text-zinc-400">Size: ${item.size}</p>
+              <p class="text-xs font-bold text-zinc-200 mt-0.5">R${item.price}</p>
+            </div>
+            <div class="flex items-center border border-zinc-700 rounded bg-zinc-900">
+              <button onclick="updateQty(${item.id}, '${item.size}', -1)" class="px-2 py-0.5 text-xs text-zinc-300 hover:bg-zinc-800">-</button>
+              <span class="px-2 text-xs font-medium">${item.qty}</span>
+              <button onclick="updateQty(${item.id}, '${item.size}', 1)" class="px-2 py-0.5 text-xs text-zinc-300 hover:bg-zinc-800">+</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      document.getElementById('cartSubtotal').innerText = `R${subtotal.toFixed(2)}`;
+
+      const notice = document.getElementById('freeShippingNotice');
+      if (subtotal >= 50) {
+        notice.innerText = "You qualify for free delivery";
+        notice.className = "text-xs text-emerald-400";
+      } else {
+        const remaining = Math.max(0, 50 - subtotal);
+        notice.innerText = `Add R${remaining.toFixed(2)} more for free delivery over.`;
+        notice.className = "text-xs text-zinc-400";
+      }
+    }
+
+    window.updateQty = function (id, size, change) {
+      const item = cart.find(i => i.id === id && i.size === size);
+      if (!item) return;
+
+      item.qty += change;
+      if (item.qty <= 0) {
+        cart = cart.filter(i => !(i.id === id && i.size === size));
+      }
+      saveCart();
+    };
+
+    window.openCheckoutPage = function () {
+      if (!currentUser) {
+        requireAccountNotice = true;
+        navigateTo('account');
+        return;
+      }
+      if (cart.length === 0) return;
+
+      if (currentUser && currentUser.email) {
+        document.getElementById('custEmail').value = currentUser.email;
+      }
+
+      const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      const shipping = getShippingCost(subtotal);
+      const total = subtotal + shipping;
+
+      document.getElementById('summarySubtotal').innerText = `R${subtotal.toFixed(2)}`;
+      document.getElementById('summaryShipping').innerText = shipping === 0 ? "FREE" : `R${shipping.toFixed(2)}`;
+      document.getElementById('summaryTotal').innerText = `R${total.toFixed(2)}`;
+
+      document.getElementById('checkoutSummaryItems').innerHTML = cart.map(i => `
+        <div class="flex justify-between">
+          <span>${i.name} (${i.size}) × ${i.qty}</span>
+          <span>R${i.price * i.qty}</span>
+        </div>
+      `).join('');
+
+      navigateTo('checkout');
+    };
+
+    window.processOrder = function (e) {
+      e.preventDefault();
+
+      const name = document.getElementById('custName').value;
+      const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      const total = subtotal + getShippingCost(subtotal);
+      const refNumber = `ORD-${Math.floor(1000 + Math.random() * 9000)}`;
+
+      document.getElementById('confRef').innerText = `#${refNumber}`;
+      document.getElementById('confName').innerText = name;
+      document.getElementById('confAccount').innerText = currentUser ? currentUser.email : 'Guest';
+      document.getElementById('confTotal').innerText = `R${total.toFixed(2)}`;
+
+      cart = [];
+      localStorage.removeItem('Brainiac_store_cart');
+      updateCartUI();
+
+      navigateTo('confirmation');
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderProducts();
+      updateCartUI();
+      const initialPage = window.location.hash.replace('#', '') || 'home';
+      navigateTo(initialPage);
+    });
+</script>
+
+<!-- Welcome Toast HTML -->
+<div id="welcomeToast" style="position: fixed; top: 20px; left: 50%; z-index: 9999; transition: all 0.5s ease; opacity: 0; transform: translateY(-50%, -20px); pointer-events: none;">
+  <div class="bg-zinc-900 border border-zinc-700 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3">
+    <span class="w-2 h-2 rounded-full bg-purple-500 animate-pulse"></span>
+    <p id="welcomeToastText" class="text-xs font-bold uppercase tracking-wider"></p>
+  </div>
+</div>
+
+<!-- Opening <script> tag needed here! -->
+<script>
+  const welcomeMessages = [
+    "WELCOME TO BRAINIAC",
+    "AUTHENTIC STREETWEAR",
+    "PREMIUM QUALITY",
+    "BUILT FOR THE CULTURE",
+    "LOCALLY CRAFTED"
+  ];
+
+  let currentMsgIndex = 0;
+
+  function showNextWelcomeToast() {
+    const toast = document.getElementById("welcomeToast");
+    const toastText = document.getElementById("welcomeToastText");
+    if (!toast || !toastText) return;
+
+    toastText.textContent = welcomeMessages[currentMsgIndex];
+    toast.style.opacity = "1";
+    toast.style.transform = "translateY(-50%, 0)";
+
+    setTimeout(() => {
+      toast.style.opacity = "0";
+      toast.style.transform = "translateY(-50%, -20px)";
+    }, 14500);
+
+    currentMsgIndex = (currentMsgIndex + 1) % welcomeMessages.length;
+  }
+
+  setTimeout(() => {
+    showNextWelcomeToast();
+    setInterval(showNextWelcomeToast, 15000);
+  }, 15000);
+
+  </script>
+  
+</body>
+</html>
+
